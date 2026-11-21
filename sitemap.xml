@@ -1,0 +1,15 @@
+---
+layout: null
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- assign docs = site.pages | concat: site.posts | concat: site.with_claude -%}
+{%- for d in docs -%}
+{%- assign tail = d.url | slice: -1 -%}
+{%- assign ext = d.url | slice: -5, 5 -%}
+{%- if d.noindex or d.sitemap == false or d.url contains '404' -%}{%- continue -%}{%- endif -%}
+{%- if tail == '/' or ext == '.html' %}
+  <url><loc>{{ site.url }}{{ d.url | replace: 'index.html', '' }}</loc>{% if d.date %}<lastmod>{{ d.date | date_to_xmlschema }}</lastmod>{% endif %}</url>
+{%- endif -%}
+{%- endfor %}
+</urlset>
