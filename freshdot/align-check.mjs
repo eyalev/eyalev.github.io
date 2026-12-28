@@ -1,4 +1,5 @@
-// Is each dot level with the first letter or digit after it? Measured from drawn pixels, not from CSS boxes.
+// Is each dot at the right height for the first letter or digit after it? Right is 45% of the way up it:
+// the exact middle looks high beside the lowercase that follows (Eyal, on his phone, 2026-12-28). Measured from drawn pixels, not from CSS boxes.
 //   PLAYWRIGHT=/path/to/playwright/index.mjs node align-check.mjs URL [dot selector] [device pixel ratio]
 // The pixel ratio is set with Chrome's own flag. Playwright's deviceScaleFactor (and DevTools' phone mode) only
 // simulates it: boxes still snap to whole CSS pixels there, so a small dot lands up to 1px away from where a phone draws it.
@@ -37,7 +38,7 @@ for (const dot of await page.locator(selector).all()) {
       if (any) started = true; else if (started) break;      // first glyph done
     }
     if (db < 0 || gb < 0) return null;                    // something covers it, a sticky bar for example
-    return { off: ((dt + db) - (gt + gb)) / 2 / dpr, glyph: (gb - gt + 1) / dpr };
+    return { off: ((dt + db + 1) / 2 - (gb + 1 - .45 * (gb - gt + 1))) / dpr, glyph: (gb - gt + 1) / dpr };
   }, { png, dpr: +dpr });
   if (!r) { console.log(`not measured, covered: ${label}`); continue; }
   rows.push({ label: label.slice(0, 16), font: px, glyph: +r.glyph.toFixed(1), off: +r.off.toFixed(2), ok: Math.abs(r.off) <= Math.max(.5, px * .04) });

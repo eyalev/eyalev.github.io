@@ -18,8 +18,9 @@
  *
  * CSS custom properties
  *   --freshdot-size (6px), --freshdot-gap (6px), --freshdot-width (8.2em),
- *   --freshdot-rise (0.5cap, the dot's centre above the baseline: half the height of a capital or digit,
- *     because every label starts with one. For your own words in lowercase, try 0.5ex),
+ *   --freshdot-rise (0.45cap, the dot's centre above the baseline: a little under half a capital.
+ *     Labels start with a tall digit or capital, but most of what follows is lowercase, so the exact
+ *     half looks high. For your own words in lowercase, try 0.5ex),
  *   --freshdot-nudge (0px, moves it down),
  *   --freshdot-faintest (0.4, the opacity at three years)
  *   --freshdot-hours, -days, -weeks, -months, -years
@@ -77,7 +78,8 @@ export function parseWhen(v) {
 const CSS = `
 /* The dot's height. Not align-items: center: that centres on the line's box, and where the letters
    sit inside that box differs from font to font. Everything stands on the baseline instead, and the
-   dot is lifted by half a capital. The .35em is for browsers without the cap unit. */
+   dot is lifted by a little under half a capital: exact half is level with the digit and looks high
+   beside the lowercase after it. The .32em is for browsers without the cap unit. */
 :host { display: inline-flex; align-items: baseline; gap: var(--freshdot-gap, 6px); position: relative;
   min-width: var(--freshdot-width, 8.2em); font-variant-numeric: tabular-nums;
   --_hours: var(--freshdot-hours, #16a05a); --_days: var(--freshdot-days, #84cc16); --_weeks: var(--freshdot-weeks, #e0a800);
@@ -88,9 +90,9 @@ const CSS = `
 :host([hidden]) { display: none; }
 [part=dot] { order: -1; flex: none; width: var(--freshdot-size, 6px); height: var(--freshdot-size, 6px); border-radius: 50%;
   position: relative;
-  --_rise: .35em; top: calc(var(--freshdot-size, 6px) / 2 - var(--freshdot-rise, var(--_rise)) + var(--freshdot-nudge, 0px));
+  --_rise: .32em; top: calc(var(--freshdot-size, 6px) / 2 - var(--freshdot-rise, var(--_rise)) + var(--freshdot-nudge, 0px));
   opacity: calc(var(--freshdot-faintest, .4) + (1 - var(--freshdot-faintest, .4)) * var(--_g, 1)); }
-@supports (width: 1cap) { [part=dot] { --_rise: .5cap; } }
+@supports (width: 1cap) { [part=dot] { --_rise: .45cap; } }
 [part=dot][hidden] { display: none; }
 button { all: unset; cursor: help; }
 .auto { white-space: nowrap; unicode-bidi: isolate; }

@@ -62,7 +62,7 @@ fresh-dot:not(:defined) { visibility: hidden; }
 .fd-leaves .blade { fill: var(--c); }
 .fd-leaves .rib { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linecap: round; }
 .fd-leaves .vein { fill: none; stroke: var(--bg); stroke-width: 1.5; stroke-linecap: round; opacity: .55; }
-.fd-leaves i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: calc(.35em - 3px); vertical-align: calc(.5cap - 3px); }
+.fd-leaves i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: calc(.32em - 3px); vertical-align: calc(.45cap - 3px); }
 
 /* Day by day */
 .fd-days { display: grid; grid-template-columns: 1fr; gap: var(--s4); margin: var(--s5) 0 var(--s4); }
@@ -183,7 +183,7 @@ Its colour is the unit of the words:
 minutes and hours #16a05a, days #84cc16, weeks #e0a800, months #cc6a1b, years #7a5a3c.
 On a dark background: #34c77b, #a6e04a, #f2c230, #e58a45, #a98566.
 Height: do not centre it on the line box, fonts differ. Align it to the text's baseline and put its
-centre half a capital above: align-items: baseline; position: relative; top: calc(3px - 0.5cap).
+centre a little under half a capital above: align-items: baseline; position: relative; top: calc(3px - 0.45cap).
 
 Blend so nothing jumps. r is how far the age is through its unit, 0 to 1:
 - r under 0.4: mix in the previous colour, x = r / 0.4, share = 0.35 * (1 - x*x*(3 - 2*x))
@@ -204,7 +204,7 @@ Do not use it next to people or servers, where a dot means status. Do not make i
   <li><span class="s"><span class="bar">2 weeks ago</span></span><span>Then a coloured bar. I liked it in the mockups. On a real page it shouted, and I took it down the same day.</span></li>
   <li><span class="s"><fresh-dot static data-h="360"></fresh-dot></span><span>Then the same colours in six pixels. That one stayed.</span></li>
 </ul>
-<p style="margin-top:var(--s5)">The hard part was its height. The middle of a line is not the middle of its letters, and every font puts them somewhere else, so a dot that looked right in one app sat too low in the next. Now it is measured from the letters: half the height of a capital, up from the line they stand on. Digits are about that tall too, and every date here starts with a digit or a capital.</p>
+<p style="margin-top:var(--s5)">The hard part was its height. The middle of a line is not the middle of its letters, and every font puts them somewhere else, so a dot that looked right in one app sat too low in the next. Now it is measured from the letters. Level with the exact middle of the number, it still looked too high, because most of the letters after the number are small. So it sits just under the middle.</p>
 </div></details>
 <details><summary>When to leave it out</summary><div>
 <ul class="fd-rules">
