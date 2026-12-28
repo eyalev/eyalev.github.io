@@ -20,15 +20,18 @@ A personal portfolio page with no server of its own.
 - check-390: static content pages, no interactive UI to verify
 - 404: GitHub Pages default 404
 
-## /freshbar/
+## /freshdot/
 
-`freshbar/` is the freshbar concept page (`index.html`) and its drop-in web
-component (`fresh-bar.js`, MIT, no dependencies, loaded from
-`https://eyalev.com/freshbar/fresh-bar.js` by other sites, so keep its URL and its
-exports stable). Tests: `node freshbar/test.mjs`. Page styles are inline and use
-only the site's tokens. Same baseline as the rest of the site (static, no
-analytics, feedback via hello@eyalev.com). Exploration lab:
-https://freshbar.kapps.dev (Access). House notes: `~/.claude/docs/freshbar.md`.
+`freshdot/` is the fresh dot concept page (`index.html`, 2026-12-28; it replaced
+the freshbar page, and `/freshbar/` redirects to it) and its drop-in web component
+(`fresh-dot.js`, MIT, no dependencies). Tests: `node freshdot/test.mjs`. Page
+styles are inline; the five leaf colours are in `DESIGN.md`. `og.png` is the share
+picture (layout front matter `image:`). Rules for the copy: it is not a new idea,
+so keep the credits under Notes; never claim it is faster to read, nobody measured it.
+The big demo fades to 0.75 and the real 6px dot to 0.4 (`--freshdot-faintest`).
+
+`freshbar/fresh-bar.js` stays at its URL with its exports: other sites may load it
+(`node freshbar/test.mjs`). House notes: `~/.claude/docs/freshbar.md`.
 
 
 ## /projects/

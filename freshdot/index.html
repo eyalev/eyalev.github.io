@@ -1,0 +1,329 @@
+---
+layout: default
+title: Fresh dot
+description: "A small dot beside a date. It changes colour like a leaf: green for hours, brown for years."
+permalink: /freshdot/
+redirect_from: /freshbar/
+image: /freshdot/og.png
+---
+<style>
+/* Page styles for /freshdot/. Sizes and greys are tokens from /assets/style.css; the five leaf colours are in DESIGN.md. */
+:root { --freshdot-hours: #16a05a; --freshdot-days: #84cc16; --freshdot-weeks: #e0a800; --freshdot-months: #cc6a1b; --freshdot-years: #7a5a3c;
+  --freshdot-tip-fg: var(--bg); --freshdot-tip-bg: var(--text); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --freshdot-hours: #34c77b; --freshdot-days: #a6e04a; --freshdot-weeks: #f2c230; --freshdot-months: #e58a45; --freshdot-years: #a98566; } }
+:root[data-theme="dark"] { --freshdot-hours: #34c77b; --freshdot-days: #a6e04a; --freshdot-weeks: #f2c230; --freshdot-months: #e58a45; --freshdot-years: #a98566; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.wide { width: min(1000px, calc(100vw - 2 * var(--s4))); margin-left: 50%; transform: translateX(-50%); }
+.fd-def { font-family: var(--serif); font-size: 24px; line-height: 1.35; margin: 0; text-wrap: pretty; }
+.fd-note { font-size: 14px; color: var(--dim); }
+fresh-dot:not(:defined) { visibility: hidden; }
+
+/* The specimen and the timeline of dots */
+.fd-hero { margin: var(--s7) 0 var(--s8); }
+.fd-big { display: flex; font-family: var(--serif); font-size: clamp(40px, 11.5vw, 76px); line-height: 1.1; letter-spacing: -0.02em; min-height: 1.1em;
+  --freshdot-faintest: .75; --freshdot-size: .36em; --freshdot-gap: .28em; --freshdot-nudge: .04em; --freshdot-width: 0; }
+.fd-time { margin-top: var(--s6); }
+.fd-track { position: relative; height: 48px; }
+.fd-track .dots { position: absolute; inset: 0 14px; display: flex; justify-content: space-between; align-items: center; }
+.fd-track .dots i { width: 6px; height: 6px; margin: 0 -3px; border-radius: 50%; }
+@media (max-width: 560px) { .fd-track .dots i:nth-child(even) { visibility: hidden; } }
+.fd-range { -webkit-appearance: none; appearance: none; position: absolute; inset: 0; width: 100%; height: 48px; margin: 0; background: none; cursor: grab; touch-action: pan-y; }
+.fd-range:active { cursor: grabbing; }
+.fd-range::-webkit-slider-runnable-track { height: 48px; background: none; }
+.fd-range::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: 10px; border-radius: 50%; background: var(--c, var(--freshdot-hours)); border: 0; box-shadow: 0 0 0 5px var(--bg); }
+.fd-range::-moz-range-track { height: 48px; background: none; }
+.fd-range::-moz-range-thumb { width: 28px; height: 28px; border-radius: 50%; background: var(--c, var(--freshdot-hours)); border: 0; box-shadow: 0 0 0 5px var(--bg); }
+.fd-range:focus-visible { outline: none; }
+.fd-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px var(--bg), 0 0 0 7px var(--text); }
+.fd-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 5px var(--bg), 0 0 0 7px var(--text); }
+.fd-ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--dim); }
+
+/* Two-way switch */
+.fd-seg { display: inline-flex; border: 1px solid var(--rule); margin: var(--s2) 0 var(--s4); }
+.fd-seg button { font: 500 15px/1 var(--sans); color: var(--dim); background: none; border: 0; padding: 0 var(--s4); min-height: 44px; cursor: pointer; }
+.fd-seg button[aria-pressed="true"] { color: var(--bg); background: var(--text); }
+.fd-seg button:focus-visible, .fd-copy:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* Lists: the date is the first thing in its line, so the dots make a column */
+.fd-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+.fd-list li { padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+.fd-list .t { display: block; font-size: 16px; line-height: 1.4; }
+.fd-list .m { display: flex; font-size: 14px; line-height: 1.5; color: var(--dim); }
+#find.off fresh-dot::part(dot) { visibility: hidden; }
+
+#findlist li { padding: 0; }
+#findlist button { font: inherit; color: inherit; text-align: left; background: none; border: 0; width: 100%; padding: var(--s3) 0; cursor: pointer; }
+#findlist button:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+#found { margin: var(--s3) 0 0; min-height: 1.6em; color: var(--text); font-size: 16px; }
+
+/* Five leaves */
+.fd-leaves { display: grid; grid-template-columns: repeat(5, 1fr); margin: var(--s6) 0 var(--s5); padding: 0; list-style: none; text-align: center; font-size: 15px; }
+.fd-leaves svg { display: block; width: min(100%, 76px); margin: 0 auto var(--s3); overflow: visible; }
+.fd-leaves .blade { fill: var(--c); }
+.fd-leaves .rib { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linecap: round; }
+.fd-leaves .vein { fill: none; stroke: var(--bg); stroke-width: 1.5; stroke-linecap: round; opacity: .55; }
+.fd-leaves i { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--c); margin-right: 5px; vertical-align: .13em; }
+
+/* Day by day */
+.fd-days { display: grid; grid-template-columns: 1fr; gap: var(--s4); margin: var(--s5) 0 var(--s4); }
+.fd-days p { margin: 0 0 var(--s2); font-size: 14px; color: var(--dim); }
+.fd-days div div { display: flex; justify-content: space-between; }
+.fd-days i { width: 16px; height: 16px; border-radius: 50%; }
+
+/* Mock screens */
+.fd-mocks { display: grid; grid-template-columns: 1fr; gap: var(--s5); margin-top: var(--s5); }
+@media (min-width: 800px) { .fd-mocks { grid-template-columns: 1fr 1fr; } }
+.fd-mock { border: 1px solid var(--rule); background: var(--bg); color: var(--text); padding: var(--s4) var(--s4) var(--s2); }
+.fd-mock h3 { font: 600 17px/1.3 var(--sans); margin: 0 0 var(--s2); }
+.fd-mock ul { list-style: none; margin: 0; padding: 0; }
+.fd-mock li { display: flex; gap: var(--s3); align-items: center; padding: var(--s2) 0; }
+.fd-mock .cover { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: var(--wash); font: 400 22px/1 var(--serif); color: var(--soft); }
+.fd-mock .t { display: block; font-size: 15px; line-height: 1.4; }
+.fd-mock .m { display: flex; font-size: 13px; line-height: 1.5; color: var(--dim); }
+.fd-mock.dark { --bg: #121211; --text: #ecece6; --dim: #8e8e87; --rule: #262624;
+  --freshdot-hours: #34c77b; --freshdot-days: #a6e04a; --freshdot-weeks: #f2c230; --freshdot-months: #e58a45; --freshdot-years: #a98566; }
+.fd-files li { justify-content: space-between; }
+.fd-files .m { flex: none; }
+.fd-clock { position: sticky; bottom: 0; z-index: 5; background: var(--bg); border-top: 1px solid var(--rule); margin-top: var(--s5); padding: var(--s3) 0 max(var(--s1), env(safe-area-inset-bottom)); }
+.fd-clock p { display: flex; justify-content: space-between; margin: 0; font-size: 15px; }
+.fd-clock output { color: var(--dim); font-variant-numeric: tabular-nums; }
+
+/* The versions before it */
+.fd-was { list-style: none; margin: var(--s5) 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.fd-was li { display: grid; grid-template-columns: 8.5em 1fr; gap: var(--s4); align-items: center; padding: var(--s4) 0; border-bottom: 1px solid var(--rule); font-size: 15px; }
+.fd-was .s { font-size: 14px; color: var(--dim); }
+.fd-was .tag { display: inline-block; padding: 1px 6px; min-width: 7em; box-shadow: inset 0 0 0 1px var(--rule); background: linear-gradient(to right, color-mix(in srgb, var(--text) 22%, var(--bg)) 50%, transparent 0); }
+.fd-was .bar { display: inline-block; text-align: center; min-width: 7em; padding-bottom: 3px; border-bottom: 5px solid var(--freshdot-weeks); }
+
+.fd-eyes { display: grid; grid-template-columns: max-content 1fr; gap: var(--s3) var(--s5); align-items: center; margin: var(--s5) 0; font-size: 15px; }
+.fd-eyes div { display: flex; gap: var(--s4); }
+.fd-eyes i { width: 16px; height: 16px; border-radius: 50%; }
+.fd-eyes .rg { filter: url(#fd-deut); }
+.fd-eyes .gr { filter: grayscale(1); }
+.fd-rules { margin: 0; padding: 0; list-style: none; }
+.fd-rules li { margin-bottom: var(--s4); }
+.fd-rules b { display: block; font-weight: 600; }
+
+.fd-code { position: relative; margin: 0 0 var(--s5); }
+.fd-code pre { margin: 0; padding: var(--s4); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.55; max-height: 300px; overflow-y: auto; }
+.fd-copy { font: 500 15px/1 var(--sans); min-height: 44px; padding: 0 var(--s4); margin-top: var(--s2); color: var(--bg); background: var(--text); border: 0; cursor: pointer; }
+.ext::after { content: ""; display: inline-block; width: .62em; height: .62em; margin-left: .25em; background: currentColor; opacity: .6;
+  -webkit-mask: var(--ext) center / contain no-repeat; mask: var(--ext) center / contain no-repeat;
+  --ext: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='1.4'%3E%3Cpath d='M5 2H1.5v8.5H10V7M7 1h4v4M11 1 5.5 6.5'/%3E%3C/svg%3E"); }
+details { border-bottom: 1px solid var(--rule); }
+.fd-notes, .fd-one { border-top: 1px solid var(--rule); }
+summary { display: flex; justify-content: space-between; align-items: center; min-height: 56px; font-size: 17px; cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; flex: none; width: 9px; height: 9px; margin: 0 4px 4px 0; border: solid var(--dim); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+details[open] > summary::after { transform: translateY(5px) rotate(225deg); }
+summary:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+details > div { padding: var(--s2) 0 var(--s5); }
+details .fd-list, details .fd-was { margin-top: 0; }
+details .fd-list li { font-size: 16px; }
+</style>
+<script type="module" src="/freshdot/fresh-dot.js"></script>
+
+<h1>Fresh dot</h1>
+<p class="fd-def">A small dot beside a date. It changes colour like a leaf: green for hours, brown for years.</p>
+
+<section class="fd-hero" aria-label="Try it">
+  <fresh-dot class="fd-big" id="big" static></fresh-dot>
+  <div class="fd-time">
+    <div class="fd-track"><div class="dots" id="track" aria-hidden="true"></div><input class="fd-range" id="age" type="range" min="0" max="1000" value="500" aria-label="Age of the date"></div>
+    <div class="fd-ends" aria-hidden="true"><span>Just now</span><span>Drag to age it</span><span>3 years</span></div>
+  </div>
+</section>
+
+<section id="find" class="off">
+  <h2>Find the fresh one</h2>
+  <p>One of these notes was changed in the last few hours. Tap it. Then try again with dots.</p>
+  <div class="fd-seg" role="group" aria-label="Show dots"><button type="button" aria-pressed="true" data-dots="off">Words only</button><button type="button" aria-pressed="false" data-dots="on">With dots</button></div>
+  <ul class="fd-list" id="findlist"></ul>
+  <p class="fd-note" id="found" role="status"></p>
+</section>
+
+<h2>The word picks the colour</h2>
+<ul class="fd-leaves">
+  <li style="--c:var(--freshdot-hours)"><svg viewBox="0 0 64 76" aria-hidden="true"><path class="blade" d="M32 62C10.8 50 11.35 22 33 8C53.75 26 52.300000000000004 52 32 62Z"/><path class="rib" d="M32 75V62Q32.08 36 32.88 17"/><path class="vein" d="M32 62Q32.08 36 32.88 17"/></svg><i></i>hours</li>
+  <li style="--c:var(--freshdot-days)"><svg viewBox="0 0 64 76" aria-hidden="true"><path class="blade" d="M32 62C11 50 13.75 23.6 37 10C55.75 27.8 52.75 52 32 62Z"/><path class="rib" d="M32 75V62Q32.4 37 36.4 19"/><path class="vein" d="M32 62Q32.4 37 36.4 19"/></svg><i></i>days</li>
+  <li style="--c:var(--freshdot-weeks)"><svg viewBox="0 0 64 76" aria-hidden="true"><path class="blade" d="M32 62C11.8 51 17.85 28.4 43 16C58.25 33.2 52.949999999999996 53 32 62Z"/><path class="rib" d="M32 75V62Q32.88 40 41.68 25"/><path class="vein" d="M32 62Q32.88 40 41.68 25"/></svg><i></i>weeks</li>
+  <li style="--c:var(--freshdot-months)"><svg viewBox="0 0 64 76" aria-hidden="true"><path class="blade" d="M32 62C13.4 52 23.3 35.6 50 25C60.5 41.3 52.55 54 32 62Z"/><path class="rib" d="M32 75V62Q33.44 44.5 47.84 34"/><path class="vein" d="M32 62Q33.44 44.5 47.84 34"/></svg><i></i>months</li>
+  <li style="--c:var(--freshdot-years)"><svg viewBox="0 0 64 76" aria-hidden="true"><path class="blade" d="M32 62C16.4 52 29.049999999999997 46 55 38C60.25 53 50.5 54 32 62Z"/><path class="rib" d="M32 75V62Q33.84 51 52.24 47"/><path class="vein" d="M32 62Q33.84 51 52.24 47"/></svg><i></i>years</li>
+</ul>
+<p>"3 days ago" is lime because it says <em>days</em>. "3 weeks ago" is yellow because it says <em>weeks</em>. So the words explain the colours, and most people already know which way a leaf goes.</p>
+<p>It also fades a little as it ages, so the newest dates are the ones you notice and the oldest stay quiet.</p>
+
+<h3 class="vh">Between two colours</h3>
+<div class="fd-days">
+  <div><p>If the colour simply switched, day seven would look like something happened</p><div id="hard" aria-hidden="true"></div></div>
+  <div><p>So each colour starts with some of the last one, and leans towards the next</p><div id="soft" aria-hidden="true"></div></div>
+</div>
+<p class="fd-note">The same fourteen days, from yesterday to two weeks ago.</p>
+
+<section>
+  <h2>On a screen</h2>
+  <p>Four made-up apps, one clock. Move time forward and watch them all get old.</p>
+  <div class="wide">
+    <div class="fd-mocks" id="mocks"></div>
+    <div class="fd-clock"><p><label for="clock">Move time forward</label><output id="clockout" for="clock">Today</output></p>
+      <div class="fd-track"><div class="dots" aria-hidden="true" id="track2"></div><input class="fd-range" id="clock" type="range" min="0" max="1000" value="0"></div></div>
+  </div>
+</section>
+
+<h2>Use it</h2>
+<p>One small file, no dependencies. It writes the words, keeps them current, and shows the exact date on a tap. Try this one: <fresh-dot data-h="52" style="--freshdot-width:0"></fresh-dot></p>
+<div class="fd-code"><pre id="code"><code>&lt;script type="module" src="https://eyalev.com/freshdot/fresh-dot.js"&gt;&lt;/script&gt;
+
+&lt;fresh-dot datetime="2026-12-14T09:30:00Z"&gt;&lt;/fresh-dot&gt;</code></pre><button class="fd-copy" type="button" data-copy="code">Copy the code</button></div>
+<details class="fd-one"><summary>Or a prompt for your coding agent</summary><div>
+<div class="fd-code"><pre id="prompt" tabindex="0">Add a "fresh dot" to the relative dates in this project (https://eyalev.com/freshdot/).
+
+It is a 6px circle, 6px before the words, for example "● 2 weeks ago".
+Its colour is the unit of the words:
+minutes and hours #16a05a, days #84cc16, weeks #e0a800, months #cc6a1b, years #7a5a3c.
+On a dark background: #34c77b, #a6e04a, #f2c230, #e58a45, #a98566.
+
+Blend so nothing jumps. r is how far the age is through its unit, 0 to 1:
+- r under 0.4: mix in the previous colour, x = r / 0.4, share = 0.35 * (1 - x*x*(3 - 2*x))
+- r from 0.4: mix in the next colour, share = 0.65 * ((r - 0.4) / 0.6)^3
+- mix in oklab
+Fade the opacity from 1 in the first hour to 0.4 at three years, on a log scale.
+
+Keep the date words. Hide the dot from screen readers. Keep the exact date available on tap.
+No date, no dot. Put the date first in its line so the dots form a column.
+Do not use it next to people or servers, where a dot means status. Do not make it bigger.</pre><button class="fd-copy" type="button" data-copy="prompt">Copy the prompt</button></div>
+</div></details>
+
+<h2>Notes</h2>
+<div class="fd-notes">
+<details><summary>How it got this small</summary><div>
+<ul class="fd-was">
+  <li><span class="s"><span class="tag">2 weeks ago</span></span><span>First, a tag that emptied with age. It read like a battery running out.</span></li>
+  <li><span class="s"><span class="bar">2 weeks ago</span></span><span>Then a coloured bar. I liked it in the mockups. On a real page it shouted, and I took it down the same day.</span></li>
+  <li><span class="s"><fresh-dot static data-h="360"></fresh-dot></span><span>Then the same colours in six pixels. That one stayed.</span></li>
+</ul>
+<p style="margin-top:var(--s5)">The last change was 0.2 pixels. Placed by the font's own measurements, the dot looked right in a test browser and too low on my phone. So now it sits in the middle of the line, moved down by a fifth of a pixel.</p>
+</div></details>
+<details><summary>When to leave it out</summary><div>
+<ul class="fd-rules">
+  <li><b>Next to a person or a server.</b> A green dot there often means online, and orange often means trouble. Keep this one attached to a date.</li>
+  <li><b>When old is not worse.</b> A poem from 1920 has not gone off.</li>
+  <li><b>Without the words.</b> Some colours are hard to tell apart for many people, so the dot only repeats what the words say. It never says it alone.</li>
+</ul>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="fd-deut" color-interpolation-filters="linearRGB"><feColorMatrix values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"/></filter></svg>
+<div class="fd-eyes" aria-hidden="true">
+  <span>Full colour</span><div class=""><i style="background:var(--freshdot-hours)"></i><i style="background:var(--freshdot-days)"></i><i style="background:var(--freshdot-weeks)"></i><i style="background:var(--freshdot-months)"></i><i style="background:var(--freshdot-years)"></i></div>
+  <span>Red-green colour blind</span><div class="rg"><i style="background:var(--freshdot-hours)"></i><i style="background:var(--freshdot-days)"></i><i style="background:var(--freshdot-weeks)"></i><i style="background:var(--freshdot-months)"></i><i style="background:var(--freshdot-years)"></i></div>
+  <span>Greyscale</span><div class="gr"><i style="background:var(--freshdot-hours)"></i><i style="background:var(--freshdot-days)"></i><i style="background:var(--freshdot-weeks)"></i><i style="background:var(--freshdot-months)"></i><i style="background:var(--freshdot-years)"></i></div>
+</div>
+</div></details>
+<details><summary>Others who show age with colour</summary><div>
+<p>Showing age with colour is an old idea. A few I know of:</p>
+<ul class="fd-list">
+  <li><a class="ext" href="https://github.com/datahub-project/datahub/blob/master/datahub-web-react/src/app/sharedV2/LastUpdated.tsx" target="_blank" rel="noopener">DataHub<span class="vh"> (opens github.com)</span></a> has a six-pixel dot too, in green, orange and red.</li>
+  <li><a class="ext" href="https://github.com/cube-js/cube/commit/e21495d822fa2e214f610e7e919955e3531cb41a" target="_blank" rel="noopener">Cube<span class="vh"> (opens github.com)</span></a> had a leaf icon that went from green to brown as results got stale.</li>
+  <li><a class="ext" href="https://www.atlassian.com/blog/trello/introducing-power-ups-calendar-card-aging-and-more" target="_blank" rel="noopener">Trello<span class="vh"> (opens atlassian.com)</span></a> lets untouched cards fade. In pirate mode they yellow and crack.</li>
+  <li><a class="ext" href="https://docs.github.com/en/repositories/working-with-files/using-files/viewing-and-understanding-files" target="_blank" rel="noopener">GitHub’s blame view<span class="vh"> (opens docs.github.com)</span></a> colours every line of code from older to newer.</li>
+  <li><a class="ext" href="https://patents.google.com/patent/US7075550B2/en" target="_blank" rel="noopener">A patent from 2002<span class="vh"> (opens patents.google.com)</span></a> gives files a coloured edge by hour, day, week, month and year.</li>
+  <li><a class="ext" href="https://maggieappleton.com/garden-history" target="_blank" rel="noopener">Maggie Appleton<span class="vh"> (opens maggieappleton.com)</span></a> marks notes as seedling, budding or evergreen, for how finished they are.</li>
+</ul>
+<p style="margin-top:var(--s4)">What this one does its own way: the word picks the colour, and the colours blend.</p>
+</div></details>
+</div>
+<p class="fd-note" style="margin-top:var(--s6)">I use it on <a class="ext" href="https://podqast.app" target="_blank" rel="noopener">podqast<span class="vh"> (opens podqast.app)</span></a>, my podcast player, on every episode in a list. I have not measured whether it makes lists faster to read. If you try it, tell me how it went: <a href="mailto:hello@eyalev.com">hello@eyalev.com</a>. <a href="/freshdot/fresh-dot.js">Source</a>, MIT.</p>
+
+<script type="module">
+import { dotFor, relativeLabel, UNITS } from '/freshdot/fresh-dot.js';
+const $ = (s) => document.querySelector(s), H = 3600000, base = Date.now();
+const colour = (d) => `color-mix(in oklab, var(--freshdot-${d.other}) ${d.mix * 100}%, var(--freshdot-${d.unit}))`;
+const solid = (d) => `color-mix(in srgb, ${colour(d)} ${75 + 25 * d.strength}%, var(--bg))`; // faded, but not see-through: the thumb covers the strip
+const at = (h, now = base) => new Date(now - h * H);
+
+// Slider position (0..1) to an age in hours: five equal parts, one per colour, log inside each.
+const EDGE = [1 / 60, 24, 168, 720, 8760, 26300];
+const ageAt = (p) => { const i = Math.min(4, Math.floor(p * 5)), f = p * 5 - i; return EDGE[i] * (EDGE[i + 1] / EDGE[i]) ** f; };
+
+// The timeline is made of the dots themselves.
+const strip = (scale) => Array.from({ length: 61 }, (_, i) => `<i style="background:${solid(dotFor(at(scale(i / 60)), new Date(base)))}"></i>`).join('');
+const laterAt = (p) => p ? Math.expm1(p * Math.log1p(26300)) : 0; // the clock: log, so the first days get room
+$('#track').innerHTML = strip(ageAt); $('#track2').innerHTML = strip(laterAt);
+
+const big = $('#big'), age = $('#age');
+const setAge = (p) => {
+  const then = at(p === 0 ? 0 : ageAt(p));
+  big.setAttribute('datetime', then.toISOString());
+  big.setAttribute('now', new Date(base).toISOString());
+  age.style.setProperty('--c', solid(dotFor(then, new Date(base))));
+  age.setAttribute('aria-valuetext', relativeLabel(then, new Date(base)));
+};
+age.addEventListener('input', () => { playing = false; setAge(age.value / 1000); });
+
+// Once, on arrival: age from now to three years, then settle at two weeks. Any touch stops it.
+let playing = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+const REST = 0.5, set = (p) => { age.value = p * 1000; setAge(p); };
+['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach((e) => addEventListener(e, () => { playing = false; }, { passive: true }));
+if (playing) {
+  set(0);
+  const t0 = performance.now() + 400, UP = 2600, HOLD = 300, BACK = 700, ease = (x) => x * x * (3 - 2 * x);
+  requestAnimationFrame(function step(t) {
+    if (!playing) return;
+    const e = t - t0;
+    set(e < 0 ? 0 : e < UP ? e / UP : e < UP + HOLD ? 1 : 1 - (1 - REST) * ease(Math.min(1, (e - UP - HOLD) / BACK)));
+    if (e < UP + HOLD + BACK) requestAnimationFrame(step);
+  });
+} else set(REST);
+
+const row = (h, extra = '') => `<fresh-dot static data-h="${h}"></fresh-dot>${extra}`;
+
+// The game: six notes, one of them fresh. Every switch deals the ages again, so knowing the last answer does not help.
+const NOTES = ['Ideas for the balcony', 'Packing list', 'Questions for the landlord', 'Bread, attempt four', 'Books people told me about', 'Songs for the drive'];
+const AGES = [74, 24 * 16, 24 * 140, 6, 24 * 25, 24 * 830];
+const deal = (ages) => {
+  $('#findlist').innerHTML = NOTES.map((t, i) => `<li><button type="button" data-age="${ages[i]}"><span class="t">${t}</span><span class="m">${row(ages[i])}</span></button></li>`).join('');
+  date($('#findlist')); $('#found').textContent = '';
+};
+const date = (root) => root.querySelectorAll('fresh-dot[data-h]').forEach((el) => el.setAttribute('datetime', at(+el.dataset.h).toISOString()));
+const shuffled = () => { const was = [...document.querySelectorAll('#findlist button')].findIndex((b) => b.dataset.age === '6'); let a; do { a = AGES.map((v) => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map((x) => x[1]); } while (a.indexOf(6) === was); return a; };
+deal(AGES);
+$('#findlist').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const h = +b.dataset.age, dots = !$('#find').classList.contains('off');
+  $('#found').textContent = h !== 6 ? `Not that one, it is from ${relativeLabel(at(h), new Date(base)).toLowerCase()}.` : dots ? 'That is it. The green one.' : 'That is it. Now try it with dots.';
+});
+document.querySelectorAll('[data-dots]').forEach((b) => b.addEventListener('click', () => {
+  if (b.getAttribute('aria-pressed') === 'true') return;
+  $('#find').classList.toggle('off', b.dataset.dots === 'off');
+  document.querySelectorAll('[data-dots]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  deal(shuffled());
+}));
+
+const days = Array.from({ length: 14 }, (_, i) => dotFor(at((i + 1) * 24 + 1), new Date(base)));
+$('#hard').innerHTML = days.map((d, i) => `<i style="background:var(--freshdot-${i < 6 ? 'days' : 'weeks'})"></i>`).join('');
+$('#soft').innerHTML = days.map((d) => `<i style="background:${colour(d)}"></i>`).join('');
+
+const MOCKS = [
+  ['Podcasts', '', [['Why bread goes stale', 3, '38 min', 'B'], ['The lighthouse with no keeper', 50, '52 min', 'L'], ['Letters that arrived late', 24 * 9, '1 h 4 min', 'P'], ['A short history of waiting', 24 * 75, '45 min', 'W']]],
+  ['harbour-app', 'dark fd-files', [['src', 0.4], ['README.md', 24 * 4], ['package.json', 24 * 19], ['old-config.yml', 24 * 900]]],
+  ['Team handbook', '', [['Your first week', 24 * 5], ['Expenses and travel', 24 * 45], ['Who to call at night', 24 * 500], ['Booking the big room', 24 * 12]]],
+  ['What is in the fridge', '', [['Lentil soup', 5], ['Cooked rice', 24 * 3], ['Half a lemon', 24 * 10], ['Jar, no label', 24 * 130]]],
+];
+$('#mocks').innerHTML = MOCKS.map(([name, cls, rows]) => `<div class="fd-mock ${cls}"><h3>${name}</h3><ul>${rows.map(([t, h, x = '', c]) => `<li>${c ? `<span class="cover" aria-hidden="true">${c}</span>` : ''}${cls ? `<span class="t">${t}</span><span class="m">${row(h)}</span>` : `<span><span class="t">${t}</span><span class="m">${row(h, x)}</span></span>`}</li>`).join('')}</ul></div>`).join('');
+
+date(document);
+const clock = $('#clock'), aging = [...document.querySelectorAll('#mocks fresh-dot')];
+const ahead = (h) => { const n = (v, u) => `${v} ${u}${v === 1 ? '' : 's'} later`; return h < 24 ? n(Math.max(1, Math.round(h)), 'hour') : h < 24 * 14 ? n(Math.round(h / 24), 'day') : h < 24 * 60 ? n(Math.round(h / 168), 'week') : h < 24 * 700 ? n(Math.round(h / 730.5), 'month') : n(Math.round(h / 8766), 'year'); };
+const setClock = () => {
+  const p = clock.value / 1000, h = laterAt(p), now = base + h * H;
+  aging.forEach((el) => el.setAttribute('now', new Date(now).toISOString()));
+  $('#clockout').textContent = p ? ahead(h) : 'Today';
+  clock.setAttribute('aria-valuetext', $('#clockout').textContent);
+  clock.style.setProperty('--c', solid(dotFor(at(h), new Date(base))));
+};
+clock.addEventListener('input', setClock); setClock();
+
+document.querySelectorAll('[data-copy]').forEach((b) => { const was = b.textContent; b.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('#' + b.dataset.copy).textContent); b.textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('#' + b.dataset.copy)); b.textContent = 'Selected, now copy it'; }
+  setTimeout(() => { b.textContent = was; }, 2000);
+}); });
+</script>
