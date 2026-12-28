@@ -28,6 +28,9 @@ the freshbar page, and `/freshbar/` redirects to it) and its drop-in web compone
 styles are inline; the five leaf colours are in `DESIGN.md`. `og.png` is the share
 picture (layout front matter `image:`). Rules for the copy: it is not a new idea,
 so keep the credits under Notes; never claim it is faster to read, nobody measured it.
+The dot's height comes from the letters (baseline + half a capital, `0.5cap`), never
+`align-items: center`. After touching it, or the fonts, run `freshdot/align-check.mjs URL`: it
+measures the drawn pixels on a true 3x screen (Playwright's `deviceScaleFactor` misplaces small dots).
 The big demo fades to 0.75 and the real 6px dot to 0.4 (`--freshdot-faintest`).
 
 `freshbar/fresh-bar.js` stays at its URL with its exports: other sites may load it
