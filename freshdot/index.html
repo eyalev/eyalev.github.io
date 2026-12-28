@@ -121,7 +121,8 @@ details > div { padding: var(--s2) 0 var(--s5); }
 details .fd-list, details .fd-was { margin-top: 0; }
 details .fd-list li { font-size: 16px; }
 </style>
-<script type="module" src="/freshdot/fresh-dot.js"></script>
+<!-- The build time in the address: phones keep the script for 10 minutes, and a refresh does not fetch it again. -->
+<script type="module" src="/freshdot/fresh-dot.js?v={{ site.time | date: '%s' }}"></script>
 
 <h1>Fresh dot</h1>
 <p class="fd-def">A small dot beside a date. It changes colour like a leaf: green for hours, brown for years.</p>
@@ -235,7 +236,7 @@ Do not use it next to people or servers, where a dot means status. Do not make i
 <p class="fd-note" style="margin-top:var(--s6)">I use it on <a class="ext" href="https://podqast.app" target="_blank" rel="noopener">podqast<span class="vh"> (opens podqast.app)</span></a>, my podcast player, on every episode in a list. I have not measured whether it makes lists faster to read. If you try it, tell me how it went: <a href="mailto:hello@eyalev.com">hello@eyalev.com</a>. <a href="/freshdot/fresh-dot.js">Source</a>, MIT.</p>
 
 <script type="module">
-import { dotFor, relativeLabel, UNITS } from '/freshdot/fresh-dot.js';
+import { dotFor, relativeLabel, UNITS } from '/freshdot/fresh-dot.js?v={{ site.time | date: "%s" }}';
 const $ = (s) => document.querySelector(s), H = 3600000, base = Date.now();
 const colour = (d) => `color-mix(in oklab, var(--freshdot-${d.other}) ${d.mix * 100}%, var(--freshdot-${d.unit}))`;
 const solid = (d) => `color-mix(in srgb, ${colour(d)} ${75 + 25 * d.strength}%, var(--bg))`; // faded, but not see-through: the thumb covers the strip
